@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — SISTec IoT 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        * {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+
+        body {
+            background: #020b18;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Animated grid background */
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(0, 200, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 200, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        /* Glowing orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(0, 150, 255, 0.15);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(0, 255, 180, 0.1);
+            bottom: -80px;
+            right: -80px;
+        }
+
+        .card-glow {
+            box-shadow:
+                0 0 0 1px rgba(0, 200, 255, 0.2),
+                0 0 40px rgba(0, 150, 255, 0.1),
+                0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            color: #e0f4ff;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(0, 200, 255, 0.7);
+            background: rgba(0, 200, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(160, 220, 255, 0.35);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0088ff, #00c8ff);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #00c8ff, #0088ff);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 200, 255, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-pulse {
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                text-shadow: 0 0 20px rgba(0, 200, 255, 0.5), 0 0 40px rgba(0, 150, 255, 0.3);
+            }
+
+            50% {
+                text-shadow: 0 0 30px rgba(0, 200, 255, 0.8), 0 0 60px rgba(0, 150, 255, 0.5);
+            }
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.6), transparent);
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            z-index: 999;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(.34, 1.56, .64, 1);
+            max-width: 320px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: rgba(0, 200, 130, 0.15);
+            border: 1px solid rgba(0, 200, 130, 0.4);
+            color: #00e096;
+        }
+
+        .toast.error {
+            background: rgba(255, 60, 60, 0.15);
+            border: 1px solid rgba(255, 60, 60, 0.4);
+            color: #ff6060;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+    <div class="grid-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Card -->
+    <div class="relative z-10 w-full max-w-md mx-4 fade-in">
+        <!-- Logo header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
+                style="background:rgba(0,150,255,0.15); border:1px solid rgba(0,200,255,0.3);">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="6" fill="#00c8ff" />
+                    <path d="M16 2 A14 14 0 0 1 30 16" stroke="#00c8ff" stroke-width="2" stroke-linecap="round"
+                        opacity=".5" />
+                    <path d="M16 30 A14 14 0 0 1 2 16" stroke="#0088ff" stroke-width="2" stroke-linecap="round"
+                        opacity=".5" />
+                    <circle cx="28" cy="12" r="2.5" fill="#00e096" />
+                    <circle cx="4" cy="20" r="2.5" fill="#0088ff" />
+                </svg>
+            </div>
+            <h1 class="orbitron text-2xl font-bold logo-pulse" style="color:#00c8ff; letter-spacing:2px;">SISTec IoT
+            </h1>
+            <p class="text-sm mt-1" style="color:rgba(160,220,255,0.5); letter-spacing:4px;">APPLICATION 2026</p>
+        </div>
+
+        <!-- Form card -->
+        <div class="relative rounded-2xl p-8 card-glow overflow-hidden"
+            style="background:rgba(5,20,40,0.85); backdrop-filter:blur(20px);">
+            <div class="scan-line"></div>
+
+            <h2 class="orbitron text-lg font-semibold mb-1" style="color:#e0f4ff;">SIGN IN</h2>
+            <p class="text-sm mb-7" style="color:rgba(160,220,255,0.5);">Access your IoT control panel</p>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <!-- Email -->
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold mb-2 tracking-widest"
+                        style="color:rgba(0,200,255,0.7);">EMAIL ADDRESS</label>
+                    <input id="email" type="email" placeholder="you@example.com" required
+                        class="input-field w-full px-4 py-3 rounded-xl text-base" />
+                </div>
+                <!-- Password -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold mb-2 tracking-widest"
+                        style="color:rgba(0,200,255,0.7);">PASSWORD</label>
+                    <input id="password" type="password" placeholder="••••••••" required
+                        class="input-field w-full px-4 py-3 rounded-xl text-base" />
+                </div>
+
+                <button type="submit" id="loginBtn"
+                    class="btn-primary w-full py-3.5 rounded-xl text-white font-bold text-base tracking-widest orbitron">
+                    <span id="btnText">LOGIN</span>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm" style="color:rgba(160,220,255,0.5);">
+                    No account?
+                    <a href="register.html" class="font-semibold transition-all hover:opacity-80"
+                        style="color:#00c8ff;">Register here →</a>
+                </p>
+            </div>
+
+            <!-- Corner decoration -->
+            <div class="absolute top-3 right-3 w-8 h-8 opacity-30"
+                style="border-top:2px solid #00c8ff; border-right:2px solid #00c8ff; border-radius:0 6px 0 0;"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 opacity-30"
+                style="border-bottom:2px solid #00c8ff; border-left:2px solid #00c8ff; border-radius:0 0 0 6px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Redirect if already logged in
+        fetch('/api/auth/me').then(r => r.json()).then(d => {
+            if (d.success) window.location.href = '/dashboard.html';
+        });
+
+        function showToast(msg, type = 'error') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `toast ${type} show`;
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('btnText');
+            btn.disabled = true;
+            btnText.textContent = 'AUTHENTICATING...';
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Login successful! Redirecting...', 'success');
+                    setTimeout(() => window.location.href = '/dashboard.html', 1000);
+                } else {
+                    showToast(data.message || 'Login failed');
+                    btn.disabled = false;
+                    btnText.textContent = 'LOGIN';
+                }
+            } catch {
+                showToast('Connection error. Try again.');
+                btn.disabled = false;
+                btnText.textContent = 'LOGIN';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register — SISTec IoT 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        * {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+
+        body {
+            background: #020b18;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(0, 200, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 200, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(0, 100, 255, 0.12);
+            top: -80px;
+            right: -80px;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: rgba(0, 255, 180, 0.08);
+            bottom: -80px;
+            left: -80px;
+        }
+
+        .card-glow {
+            box-shadow: 0 0 0 1px rgba(0, 200, 255, 0.2), 0 0 40px rgba(0, 150, 255, 0.1), 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            color: #e0f4ff;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(0, 200, 255, 0.7);
+            background: rgba(0, 200, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(160, 220, 255, 0.35);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894, #00c8ff);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 200, 255, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .logo-pulse {
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                text-shadow: 0 0 20px rgba(0, 200, 255, 0.5), 0 0 40px rgba(0, 150, 255, 0.3);
+            }
+
+            50% {
+                text-shadow: 0 0 30px rgba(0, 200, 255, 0.8), 0 0 60px rgba(0, 150, 255, 0.5);
+            }
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.6), transparent);
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.4s;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            z-index: 999;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: rgba(0, 200, 130, 0.15);
+            border: 1px solid rgba(0, 200, 130, 0.4);
+            color: #00e096;
+        }
+
+        .toast.error {
+            background: rgba(255, 60, 60, 0.15);
+            border: 1px solid rgba(255, 60, 60, 0.4);
+            color: #ff6060;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen py-8">
+    <div class="grid-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="relative z-10 w-full max-w-md mx-4 fade-in">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
+                style="background:rgba(0,150,255,0.15);border:1px solid rgba(0,200,255,0.3);">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="6" fill="#00c8ff" />
+                    <path d="M16 2 A14 14 0 0 1 30 16" stroke="#00c8ff" stroke-width="2" stroke-linecap="round"
+                        opacity=".5" />
+                    <path d="M16 30 A14 14 0 0 1 2 16" stroke="#0088ff" stroke-width="2" stroke-linecap="round"
+                        opacity=".5" />
+                    <circle cx="28" cy="12" r="2.5" fill="#00e096" />
+                    <circle cx="4" cy="20" r="2.5" fill="#0088ff" />
+                </svg>
+            </div>
+            <h1 class="orbitron text-2xl font-bold logo-pulse" style="color:#00c8ff;letter-spacing:2px;">SISTec IoT</h1>
+            <p class="text-sm mt-1" style="color:rgba(160,220,255,0.5);letter-spacing:4px;">APPLICATION 2026</p>
+        </div>
+
+        <!-- Card -->
+        <div class="relative rounded-2xl p-8 card-glow overflow-hidden"
+            style="background:rgba(5,20,40,0.85);backdrop-filter:blur(20px);">
+            <div class="scan-line"></div>
+
+            <h2 class="orbitron text-lg font-semibold mb-1" style="color:#e0f4ff;">CREATE ACCOUNT</h2>
+            <p class="text-sm mb-7" style="color:rgba(160,220,255,0.5);">Register to access IoT dashboard</p>
+
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <!-- Name -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold mb-2 tracking-widest"
+                        style="color:rgba(0,200,255,0.7);">FULL NAME</label>
+                    <input id="name" type="text" placeholder="Your full name" required
+                        class="input-field w-full px-4 py-3 rounded-xl text-base" />
+                </div>
+                <!-- Email -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold mb-2 tracking-widest"
+                        style="color:rgba(0,200,255,0.7);">EMAIL ADDRESS</label>
+                    <input id="email" type="email" placeholder="you@example.com" required
+                        class="input-field w-full px-4 py-3 rounded-xl text-base" />
+                </div>
+                <!-- Password -->
+                <div class="mb-2">
+                    <label class="block text-xs font-semibold mb-2 tracking-widest"
+                        style="color:rgba(0,200,255,0.7);">PASSWORD</label>
+                    <input id="password" type="password" placeholder="Min 6 characters" required minlength="6"
+                        class="input-field w-full px-4 py-3 rounded-xl text-base" oninput="checkStrength(this.value)" />
+                </div>
+
+                <!-- Password strength -->
+                <div class="mb-6">
+                    <div class="flex gap-1 mb-1">
+                        <div id="s1" class="strength-bar flex-1 bg-gray-700"></div>
+                        <div id="s2" class="strength-bar flex-1 bg-gray-700"></div>
+                        <div id="s3" class="strength-bar flex-1 bg-gray-700"></div>
+                    </div>
+                    <p id="strengthText" class="text-xs" style="color:rgba(160,220,255,0.4);">Enter password to check
+                        strength</p>
+                </div>
+
+                <button type="submit" id="regBtn"
+                    class="btn-primary w-full py-3.5 rounded-xl text-white font-bold text-base tracking-widest orbitron">
+                    <span id="btnText">CREATE ACCOUNT</span>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm" style="color:rgba(160,220,255,0.5);">
+                    Already have account?
+                    <a href="index.html" class="font-semibold transition-all hover:opacity-80"
+                        style="color:#00c8ff;">Sign in →</a>
+                </p>
+            </div>
+
+            <div class="absolute top-3 right-3 w-8 h-8 opacity-30"
+                style="border-top:2px solid #00c8ff;border-right:2px solid #00c8ff;border-radius:0 6px 0 0;"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 opacity-30"
+                style="border-bottom:2px solid #00c8ff;border-left:2px solid #00c8ff;border-radius:0 0 0 6px;"></div>
+        </div>
+    </div>
+
+    <script>
+        fetch('/api/auth/me').then(r => r.json()).then(d => { if (d.success) window.location.href = '/dashboard.html'; });
+
+        function showToast(msg, type = 'error') {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.className = `toast ${type} show`;
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        function checkStrength(pw) {
+            const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
+            const txt = document.getElementById('strengthText');
+            [s1, s2, s3].forEach(b => b.style.background = '#1e3a5f');
+            if (!pw) { txt.textContent = 'Enter password to check strength'; txt.style.color = 'rgba(160,220,255,0.4)'; return; }
+            let score = 0;
+            if (pw.length >= 6) score++;
+            if (pw.length >= 10 && /[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
+            if (pw.length >= 12 && /[^A-Za-z0-9]/.test(pw)) score++;
+            if (score >= 1) { s1.style.background = '#ff6060'; }
+            if (score >= 2) { s2.style.background = '#ffa500'; }
+            if (score >= 3) { s3.style.background = '#00e096'; }
+            const labels = ['', 'Weak', 'Medium', 'Strong'];
+            const colors = ['', '#ff6060', '#ffa500', '#00e096'];
+            txt.textContent = labels[score] || 'Too short'; txt.style.color = colors[score] || '#ff6060';
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('regBtn'), btnText = document.getElementById('btnText');
+            btn.disabled = true; btnText.textContent = 'CREATING...';
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Account created! Redirecting...', 'success');
+                    setTimeout(() => window.location.href = '/dashboard.html', 1000);
+                } else {
+                    showToast(data.message || 'Registration failed');
+                    btn.disabled = false; btnText.textContent = 'CREATE ACCOUNT';
+                }
+            } catch {
+                showToast('Connection error. Try again.');
+                btn.disabled = false; btnText.textContent = 'CREATE ACCOUNT';
+            }
+        }
+    </script>
+</body>
+
+</html>

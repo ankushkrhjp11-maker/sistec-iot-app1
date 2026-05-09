@@ -1,0 +1,21 @@
+{
+  "users": [
+    {
+      "id": "17f95c41-b526-4241-8bf9-82ef51e3acaa",
+      "name": "Ankush Kumar",
+      "email": "ankushkr.hjp11@gmail.com",
+      "password": "$2a$10$neuwZ2oqsarImuuJHPhgkOXo40zwSSHaiEZ0aIKqXZhXbE4Qn3v3S",
+      "createdAt": "2026-05-09T06:23:43.035Z"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "d6d623ce-ab18-4d81-b355-9ed7760c802d",
+      "temperature": 25,
+      "humidity": 60,
+      "time": "11:52 AM",
+      "date": "09-05-2026",
+      "timestamp": "2026-05-09T11:52:17.423Z"
+    }
+  ]
+}

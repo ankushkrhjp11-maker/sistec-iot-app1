@@ -1,0 +1,26 @@
+# SISTec IoT Application 2026 - Render Deployment Guide
+# =========================================================
+
+# render.yaml (optional - for auto-deploy)
+services:
+  - type: web
+    name: sistec-iot-app
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+
+# ── IMPORTANT NOTES FOR RENDER ────────────────────────────────
+# 1. Render uses EPHEMERAL filesystem — data/ folder RESETS on redeploy
+#    For production, consider upgrading to PostgreSQL or use Render Disk
+#
+# 2. For Render free tier: add a Render Persistent Disk for /data
+#    (Render Dashboard → Your Service → Disks → Add Disk → Mount at /data)
+#
+# 3. FREE TIER: Service sleeps after 15min inactivity
+#    ESP8266 pings will wake it up (takes ~30s first request)
+# ────────────────────────────────────────────────────────────────
